@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คำนวณสิทธิ 60:40</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f4f7ff, #e9f9f1);
+      padding: 20px;
+      color: #1f2937;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero,
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.08);
+    }
+
+    .hero {
+      display: grid;
+      gap: 10px;
+    }
+
+    .badge {
+      width: fit-content;
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.2;
+      color: #111827;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 14px;
+      color: #111827;
+    }
+
+    .subtitle,
+    .note,
+    .small-text {
+      color: #6b7280;
+      line-height: 1.65;
+    }
+
+    .subtitle {
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 14px 15px;
+      font-size: 17px;
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      outline: none;
+      transition: 0.2s;
+      background: #ffffff;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .quick-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .primary-btn {
+      background: #22c55e;
+      color: white;
+    }
+
+    .primary-btn:hover {
+      background: #16a34a;
+    }
+
+    .secondary-btn {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .secondary-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .danger-btn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .quick-btn {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .result-box {
+      display: grid;
+      gap: 12px;
+    }
+
+    .result-item {
+      border-radius: 18px;
+      padding: 16px;
+      background: #f9fafb;
+      border: 1px solid #eef2f7;
+    }
+
+    .result-item.highlight {
+      background: #ecfdf5;
+      border-color: #bbf7d0;
+    }
+
+    .result-label {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .items-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr 140px 42px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #eef2f7;
+      border-radius: 16px;
+      background: #fafafa;
+    }
+
+    .remove-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 12px;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      background: #f3f4f6;
+      padding: 6px;
+      border-radius: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #4b5563;
+      border-radius: 13px;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    .mode-section {
+      display: none;
+    }
+
+    .mode-section.active {
+      display: block;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      max-height: 360px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .history-card {
+      padding: 13px;
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid #eef2f7;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .copy-status {
+      margin-top: 8px;
+      color: #16a34a;
+      font-weight: 700;
+      display: none;
+    }
+
+    .error {
+      margin-top: 8px;
+      color: #dc2626;
+      font-size: 14px;
+      display: none;
+    }
+
+    .divider {
+      height: 1px;
+      background: #eef2f7;
+      margin: 18px 0;
+    }
+
+    @media (max-width: 820px) {
+      .grid,
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .item-row {
+        grid-template-columns: 1fr;
+      }
+
+      .remove-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="badge">เครื่องคำนวณ 60 : 40</div>
+      <h1>คำนวณเงินรัฐช่วยจ่ายแบบง่าย</h1>
+      <p class="subtitle">
+        ใส่ราคาสินค้า แล้วเว็บจะคำนวณให้ทันทีว่า รัฐช่วยจ่ายเท่าไหร่ และเราต้องจ่ายเองเท่าไหร่
+        พร้อมโหมดหลายรายการ โหมดคิดย้อนกลับ และบันทึกประวัติการคำนวณ
+      </p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchMode('single')">รายการเดียว</button>
+          <button class="tab-btn" onclick="switchMode('multi')">หลายรายการ</button>
+          <button class="tab-btn" onclick="switchMode('reverse')">คิดจากงบ</button>
+          <button class="tab-btn" onclick="switchMode('remaining')">เช็กสิทธิคงเหลือ</button>
+        </div>
+
+        <section id="singleMode" class="mode-section active">
+          <h2>คำนวณรายการเดียว</h2>
+
+          <div class="form-row">
+            <div>
+              <label for="priceInput">ราคาสินค้า / บริการ</label>
+              <input id="priceInput" type="number" min="0" step="0.01" placeholder="เช่น 100" />
+            </div>
+            <div>
+              <label for="maxSupportInput">วงเงินรัฐช่วยสูงสุด</label>
+              <input id="maxSupportInput" type="number" min="0" step="0.01" value="200" placeholder="200" />
+            </div>
+          </div>
+
+          <p class="small-text">ค่าเริ่มต้นคือรัฐช่วยสูงสุดไม่เกิน 200 บาทต่อวัน ตามเงื่อนไข 60:40 หากต้องการทดลองเงื่อนไขอื่นสามารถแก้ตัวเลขนี้ได้</p>
+
+          <div class="quick-buttons">
+            <button class="quick-btn" onclick="setQuickPrice(50)">50</button>
+            <button class="quick-btn" onclick="setQuickPrice(100)">100</button>
+            <button class="quick-btn" onclick="setQuickPrice(150)">150</button>
+            <button class="quick-btn" onclick="setQuickPrice(200)">200</button>
+            <button class="quick-btn" onclick="setQuickPrice(300)">300</button>
+            <button class="quick-btn" onclick="setQuickPrice(500)">500</button>
+          </div>
+
+          <p id="singleError" class="error">กรุณากรอกราคาที่ถูกต้อง</p>
+
+          <div class="button-grid">
+            <button class="primary-btn" onclick="calculateSingle(true)">คำนวณ</button>
+            <button class="secondary-btn" onclick="clearSingle()">ล้างค่า</button>
+          </div>
+        </section>
+
+        <section id="multiMode" class="mode-section">
+          <h2>คำนวณหลายรายการในบิลเดียว</h2>
+
+          <div class="form-row">
+            <div>
+              <label for="itemNameInput">ชื่อรายการ</label>
+              <input id="itemNameInput" type="text" placeholder="เช่น ข้าวกลางวัน" />
+            </div>
+            <div>
+              <label for="itemPriceInput">ราคา</label>
+              <input id="itemPriceInput" type="number" min="0" step="0.01" placeholder="เช่น 80" />
+            </div>
+          </div>
+
+          <div>
+            <label for="multiMaxSupportInput">วงเงินรัฐช่วยสูงสุดรวมทั้งบิล</label>
+            <input id="multiMaxSupportInput" type="number" min="0" step="0.01" value="200" placeholder="200" />
+          </div>
+
+          <p id="multiError" class="error">กรุณากรอกชื่อรายการและราคาที่ถูกต้อง</p>
+
+          <div class="button-grid">
+            <button class="primary-btn" onclick="addItem()">+ เพิ่มรายการ</button>
+            <button class="secondary-btn" onclick="clearItems()">ล้างทั้งหมด</button>
+          </div>
+
+          <div id="itemsList" class="items-list"></div>
+        </section>
+
+        <section id="reverseMode" class="mode-section">
+          <h2>คิดย้อนกลับจากเงินที่อยากจ่าย</h2>
+
+          <div class="form-row">
+            <div>
+              <label for="budgetInput">เราอยากจ่ายเองไม่เกิน</label>
+              <input id="budgetInput" type="number" min="0" step="0.01" placeholder="เช่น 100" />
+            </div>
+            <div>
+              <label for="reverseMaxSupportInput">วงเงินรัฐช่วยสูงสุด</label>
+              <input id="reverseMaxSupportInput" type="number" min="0" step="0.01" value="200" placeholder="200" />
+            </div>
+          </div>
+
+          <p class="small-text">เหมาะสำหรับวางแผนว่า ถ้าเรามีเงินเท่านี้ จะซื้อของได้สูงสุดประมาณกี่บาท โดยคิดจากเงื่อนไขรัฐช่วย 60% แต่ไม่เกิน 200 บาทต่อวัน</p>
+          <p id="reverseError" class="error">กรุณากรอกงบประมาณที่ถูกต้อง</p>
+
+          <div class="button-grid">
+            <button class="primary-btn" onclick="calculateReverse(true)">คำนวณ</button>
+            <button class="secondary-btn" onclick="clearReverse()">ล้างค่า</button>
+          </div>
+        </section>
+
+        <section id="remainingMode" class="mode-section">
+          <h2>เช็กวันนี้ซื้อได้อีกกี่บาท</h2>
+
+          <div class="form-row">
+            <div>
+              <label for="usedGovInput">วันนี้รัฐช่วยไปแล้ว</label>
+              <input id="usedGovInput" type="number" min="0" step="0.01" placeholder="เช่น 80" />
+            </div>
+            <div>
+              <label for="dailyLimitInput">เพดานรัฐช่วยต่อวัน</label>
+              <input id="dailyLimitInput" type="number" min="0" step="0.01" value="200" placeholder="200" />
+            </div>
+          </div>
+
+          <p class="small-text">
+            ใช้สำหรับเช็กสิทธิคงเหลือของวันนั้น เช่น ถ้ารัฐช่วยไปแล้ว 80 บาท จากเพดาน 200 บาท จะเหลือรัฐช่วยได้อีก 120 บาท และซื้อของเพิ่มแบบ 60:40 ได้อีก 200 บาท
+          </p>
+          <p id="remainingError" class="error">กรุณากรอกจำนวนเงินที่ถูกต้อง</p>
+
+          <div class="button-grid">
+            <button class="primary-btn" onclick="calculateRemaining(true)">เช็กสิทธิคงเหลือ</button>
+            <button class="secondary-btn" onclick="clearRemaining()">ล้างค่า</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="card">
+        <h2>ผลลัพธ์</h2>
+        <div class="result-box">
+          <div class="result-item">
+            <div class="result-label">ยอดซื้อ / ซื้อเพิ่มได้สูงสุด</div>
+            <div id="totalPrice" class="result-value">0.00 บาท</div>
+          </div>
+
+          <div class="result-item highlight">
+            <div class="result-label">รัฐช่วยจ่ายจริง</div>
+            <div id="govPay" class="result-value">0.00 บาท</div>
+          </div>
+
+          <div class="result-item">
+            <div class="result-label">เราจ่ายเองจริง</div>
+            <div id="userPay" class="result-value">0.00 บาท</div>
+          </div>
+        </div>
+
+        <div class="button-grid">
+          <button class="secondary-btn" onclick="copyResult()">คัดลอกผลลัพธ์</button>
+          <button class="secondary-btn" onclick="saveCurrentResult()">บันทึกประวัติ</button>
+        </div>
+        <p id="copyStatus" class="copy-status">คัดลอกแล้ว</p>
+
+        <p class="note">
+          หมายเหตุ: เว็บนี้คำนวณตามเงื่อนไขหลัก คือรัฐช่วย 60% แต่ไม่เกิน 200 บาทต่อวัน ส่วนเงื่อนไขอื่น ๆ เช่น ร้านค้าที่เข้าร่วม ระยะเวลาใช้สิทธิ หรือสิทธิรายบุคคล อาจต้องตรวจสอบจากประกาศทางการ
+        </p>
+      </aside>
+    </section>
+
+    <section class="card">
+      <h2>ประวัติการคำนวณ</h2>
+      <div id="historyList" class="history-list"></div>
+      <div class="button-grid">
+        <button class="danger-btn" onclick="clearHistory()">ล้างประวัติ</button>
+        <button class="secondary-btn" onclick="loadHistory()">โหลดใหม่</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentMode = 'single';
+    let items = [];
+    let currentResult = {
+      title: 'ยังไม่มีผลลัพธ์',
+      total: 0,
+      gov: 0,
+      user: 0
+    };
+
+    function formatMoney(number) {
+      return Number(number).toLocaleString('th-TH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' บาท';
+    }
+
+    function getNumberValue(id) {
+      const value = document.getElementById(id).value;
+      if (value === '') return null;
+      return Number(value);
+    }
+
+    function calculateSplit(total, maxSupport) {
+      const normalGovPay = total * 0.60;
+      const hasMaxSupport = maxSupport !== null && maxSupport >= 0;
+      const govPay = hasMaxSupport ? Math.min(normalGovPay, maxSupport) : normalGovPay;
+      const userPay = total - govPay;
+
+      return {
+        total,
+        gov: govPay,
+        user: userPay
+      };
+    }
+
+    function updateResult(title, result) {
+      currentResult = {
+        title,
+        total: result.total,
+        gov: result.gov,
+        user: result.user
+      };
+
+      document.getElementById('totalPrice').textContent = formatMoney(result.total);
+      document.getElementById('govPay').textContent = formatMoney(result.gov);
+      document.getElementById('userPay').textContent = formatMoney(result.user);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+
+      document.querySelectorAll('.tab-btn').forEach((button) => {
+        button.classList.remove('active');
+      });
+
+      document.querySelectorAll('.mode-section').forEach((section) => {
+        section.classList.remove('active');
+      });
+
+      if (mode === 'single') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('singleMode').classList.add('active');
+        calculateSingle(false);
+      }
+
+      if (mode === 'multi') {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('multiMode').classList.add('active');
+        calculateMulti();
+      }
+
+      if (mode === 'reverse') {
+        document.querySelectorAll('.tab-btn')[2].classList.add('active');
+        document.getElementById('reverseMode').classList.add('active');
+        calculateReverse(false);
+      }
+
+      if (mode === 'remaining') {
+        document.querySelectorAll('.tab-btn')[3].classList.add('active');
+        document.getElementById('remainingMode').classList.add('active');
+        calculateRemaining(false);
+      }
+    }
+
+    function calculateSingle(shouldSave) {
+      const price = getNumberValue('priceInput');
+      const maxSupport = getNumberValue('maxSupportInput');
+      const error = document.getElementById('singleError');
+
+      if (price === null || price < 0) {
+        if (shouldSave) error.style.display = 'block';
+        return;
+      }
+
+      error.style.display = 'none';
+      const result = calculateSplit(price, maxSupport);
+      updateResult('คำนวณรายการเดียว', result);
+
+      if (shouldSave) saveHistory('รายการเดียว', result);
+    }
+
+    function setQuickPrice(price) {
+      document.getElementById('priceInput').value = price;
+      calculateSingle(false);
+    }
+
+    function clearSingle() {
+      document.getElementById('priceInput').value = '';
+      document.getElementById('maxSupportInput').value = '200';
+      document.getElementById('singleError').style.display = 'none';
+      updateResult('ล้างค่าแล้ว', { total: 0, gov: 0, user: 0 });
+    }
+
+    function addItem() {
+      const nameInput = document.getElementById('itemNameInput');
+      const priceInput = document.getElementById('itemPriceInput');
+      const name = nameInput.value.trim();
+      const price = Number(priceInput.value);
+      const error = document.getElementById('multiError');
+
+      if (!name || !priceInput.value || price < 0) {
+        error.style.display = 'block';
+        return;
+      }
+
+      error.style.display = 'none';
+      items.push({ name, price });
+      nameInput.value = '';
+      priceInput.value = '';
+      renderItems();
+      calculateMulti();
+    }
+
+    function removeItem(index) {
+      items.splice(index, 1);
+      renderItems();
+      calculateMulti();
+    }
+
+    function renderItems() {
+      const list = document.getElementById('itemsList');
+
+      if (items.length === 0) {
+        list.innerHTML = '<p class="small-text">ยังไม่มีรายการในบิล</p>';
+        return;
+      }
+
+      list.innerHTML = items.map((item, index) => `
+        <div class="item-row">
+          <strong>${item.name}</strong>
+          <span>${formatMoney(item.price)}</span>
+          <button class="remove-btn" onclick="removeItem(${index})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function calculateMulti() {
+      const maxSupport = getNumberValue('multiMaxSupportInput');
+      const total = items.reduce((sum, item) => sum + item.price, 0);
+      const result = calculateSplit(total, maxSupport);
+      updateResult('คำนวณหลายรายการ', result);
+    }
+
+    function clearItems() {
+      items = [];
+      document.getElementById('itemNameInput').value = '';
+      document.getElementById('itemPriceInput').value = '';
+      document.getElementById('multiMaxSupportInput').value = '200';
+      document.getElementById('multiError').style.display = 'none';
+      renderItems();
+      updateResult('ล้างรายการแล้ว', { total: 0, gov: 0, user: 0 });
+    }
+
+    function calculateReverse(shouldSave) {
+      const budget = getNumberValue('budgetInput');
+      const maxSupport = getNumberValue('reverseMaxSupportInput');
+      const error = document.getElementById('reverseError');
+
+      if (budget === null || budget < 0) {
+        if (shouldSave) error.style.display = 'block';
+        return;
+      }
+
+      error.style.display = 'none';
+
+      let total;
+
+      if (maxSupport !== null && maxSupport >= 0) {
+        const totalBeforeLimit = maxSupport / 0.60;
+        const userPayBeforeLimit = totalBeforeLimit * 0.40;
+
+        if (budget <= userPayBeforeLimit) {
+          total = budget / 0.40;
+        } else {
+          total = budget + maxSupport;
+        }
+      } else {
+        total = budget / 0.40;
+      }
+
+      const result = calculateSplit(total, maxSupport);
+      updateResult('คิดย้อนกลับจากงบ', result);
+
+      if (shouldSave) saveHistory('คิดจากงบที่อยากจ่าย', result);
+    }
+
+    function clearReverse() {
+      document.getElementById('budgetInput').value = '';
+      document.getElementById('reverseMaxSupportInput').value = '200';
+      document.getElementById('reverseError').style.display = 'none';
+      updateResult('ล้างค่าแล้ว', { total: 0, gov: 0, user: 0 });
+    }
+
+    function calculateRemaining(shouldSave) {
+      const usedGov = getNumberValue('usedGovInput');
+      const dailyLimit = getNumberValue('dailyLimitInput');
+      const error = document.getElementById('remainingError');
+
+      if (usedGov === null || usedGov < 0 || dailyLimit === null || dailyLimit < 0 || usedGov > dailyLimit) {
+        if (shouldSave) error.style.display = 'block';
+        return;
+      }
+
+      error.style.display = 'none';
+
+      const remainingGov = dailyLimit - usedGov;
+      const maxMorePurchase = remainingGov / 0.60;
+      const userMustPay = maxMorePurchase * 0.40;
+
+      updateResult('เช็กสิทธิคงเหลือวันนี้', {
+        total: maxMorePurchase,
+        gov: remainingGov,
+        user: userMustPay
+      });
+
+      if (shouldSave) {
+        saveHistory('เช็กสิทธิคงเหลือวันนี้', {
+          total: maxMorePurchase,
+          gov: remainingGov,
+          user: userMustPay
+        });
+      }
+    }
+
+    function clearRemaining() {
+      document.getElementById('usedGovInput').value = '';
+      document.getElementById('dailyLimitInput').value = '200';
+      document.getElementById('remainingError').style.display = 'none';
+      updateResult('ล้างค่าแล้ว', { total: 0, gov: 0, user: 0 });
+    }
+
+    function copyResult() {
+      const text = `${currentResult.title}\nยอดซื้อรวม: ${formatMoney(currentResult.total)}\nรัฐช่วยจ่ายจริง: ${formatMoney(currentResult.gov)}\nเราจ่ายเองจริง: ${formatMoney(currentResult.user)}`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const status = document.getElementById('copyStatus');
+        status.textContent = 'คัดลอกแล้ว';
+        status.style.display = 'block';
+        setTimeout(() => status.style.display = 'none', 1800);
+      }).catch(() => {
+        const status = document.getElementById('copyStatus');
+        status.textContent = 'คัดลอกไม่สำเร็จ';
+        status.style.display = 'block';
+      });
+    }
+
+    function saveCurrentResult() {
+      saveHistory(currentResult.title, currentResult);
+    }
+
+    function saveHistory(type, result) {
+      const history = JSON.parse(localStorage.getItem('calculationHistory') || '[]');
+      history.unshift({
+        type,
+        total: result.total,
+        gov: result.gov,
+        user: result.user,
+        time: new Date().toLocaleString('th-TH')
+      });
+
+      localStorage.setItem('calculationHistory', JSON.stringify(history.slice(0, 20)));
+      loadHistory();
+    }
+
+    function loadHistory() {
+      const history = JSON.parse(localStorage.getItem('calculationHistory') || '[]');
+      const list = document.getElementById('historyList');
+
+      if (history.length === 0) {
+        list.innerHTML = '<p class="small-text">ยังไม่มีประวัติการคำนวณ</p>';
+        return;
+      }
+
+      list.innerHTML = history.map((item) => `
+        <div class="history-card">
+          <strong>${item.type}</strong><br>
+          ยอดซื้อรวม: ${formatMoney(item.total)}<br>
+          รัฐช่วยจ่าย: ${formatMoney(item.gov)}<br>
+          เราจ่ายเอง: ${formatMoney(item.user)}<br>
+          <span class="small-text">${item.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('calculationHistory');
+      loadHistory();
+    }
+
+    document.getElementById('priceInput').addEventListener('input', () => calculateSingle(false));
+    document.getElementById('maxSupportInput').addEventListener('input', () => calculateSingle(false));
+    document.getElementById('multiMaxSupportInput').addEventListener('input', calculateMulti);
+    document.getElementById('budgetInput').addEventListener('input', () => calculateReverse(false));
+    document.getElementById('reverseMaxSupportInput').addEventListener('input', () => calculateReverse(false));
+    document.getElementById('usedGovInput').addEventListener('input', () => calculateRemaining(false));
+    document.getElementById('dailyLimitInput').addEventListener('input', () => calculateRemaining(false));
+
+    renderItems();
+    loadHistory();
+  </script>
+</body>
+</html>
